@@ -1,16 +1,23 @@
-# React + Vite
+# Kanban Board
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Простое приложение для управления задачами, вдохновлённое Kanban-досками.
 
-Currently, two official plugins are available:
+Проект позволяет создавать задачи, распределять их по этапам выполнения и отслеживать текущий прогресс. Все данные сохраняются автоматически, поэтому задачи остаются доступными после перезагрузки страницы.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Возможности
 
-## React Compiler
+* Создание новых задач
+* Удаление задач
+* Перемещение задач между колонками
+* Разделение задач на этапы:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+  * To Do
+  * In Progress
+  * Done
+* Автоматическое сохранение данных в браузере
 
-## Expanding the Oxlint configuration
+## Как работает
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Каждая задача создаётся в колонке **To Do**. По мере выполнения её можно перемещать в **In Progress**, а затем в **Done**. Такой подход помогает визуально отслеживать состояние всех текущих задач.
+
+
