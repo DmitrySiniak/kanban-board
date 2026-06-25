@@ -1,130 +1,82 @@
 import { useState, useEffect } from "react";
-
-import TransactionForm from "./components/TransactionForm";
-import TransactionList from "./components/TransactionList";
-
+import TaskForm from "./components/TaskForm";
+import Board from "./components/Board";
 
 function App() {
-  const [transactions, setTransactions] = useState(
-    JSON.parse(localStorage.getItem("transactions")) || []
+  const [tasks, setTasks] = useState(
+    JSON.parse(localStorage.getItem("kanban-tasks")) || []
   );
-
-  const [filter, setFilter] = useState("all");
-  const [sort, setSort] = useState("none");
 
   useEffect(() => {
     localStorage.setItem(
-      "transactions",
-      JSON.stringify(transactions)
+      "kanban-tasks",
+      JSON.stringify(tasks)
     );
-  }, [transactions]);
+  }, [tasks]);
 
-  function addTransaction(transaction) {
-    setTransactions(prev => [
-      ...prev,
-      {
-        ...transaction,
-        id: Date.now()
-      }
-    ]);
+  function addTask(title) {
+    const newTask = {
+      id: Date.now(),
+      title,
+      status: "todo"
+    };
+
+    setTasks(prev => [...prev, newTask]);
   }
 
-  function deleteTransaction(id) {
-    setTransactions(
-      transactions.filter(item => item.id !== id)
-    );
-  }
-
-  let filteredTransactions = [...transactions];
-
-  if (filter !== "all") {
-    filteredTransactions = filteredTransactions.filter(
-      item => item.category === filter
+  function deleteTask(id) {
+    setTasks(prev =>
+      prev.filter(task => task.id !== id)
     );
   }
 
-  if (sort === "asc") {
-    filteredTransactions.sort(
-      (a, b) => a.amount - b.amount
+  function moveRight(id) {
+    setTasks(prev =>
+      prev.map(task => {
+        if (task.id !== id) return task;
+
+        if (task.status === "todo") {
+          return { ...task, status: "progress" };
+        }
+
+        if (task.status === "progress") {
+          return { ...task, status: "done" };
+        }
+
+        return task;
+      })
     );
   }
 
-  if (sort === "desc") {
-    filteredTransactions.sort(
-      (a, b) => b.amount - a.amount
+  function moveLeft(id) {
+    setTasks(prev =>
+      prev.map(task => {
+        if (task.id !== id) return task;
+
+        if (task.status === "done") {
+          return { ...task, status: "progress" };
+        }
+
+        if (task.status === "progress") {
+          return { ...task, status: "todo" };
+        }
+
+        return task;
+      })
     );
   }
-
-  const income = transactions
-    .filter(item => item.type === "income")
-    .reduce((sum, item) => sum + item.amount, 0);
-
-  const expense = transactions
-    .filter(item => item.type === "expense")
-    .reduce((sum, item) => sum + item.amount, 0);
-
-  const balance = income - expense;
 
   return (
     <div className="container">
-      <h1>Expense Tracker</h1>
+      <h1>Kanban Board</h1>
 
-      <div className="stats">
-        <div>
-          <h3>Баланс</h3>
-          <p>{balance}$</p>
-        </div>
+      <TaskForm addTask={addTask} />
 
-        <div>
-          <h3>Доходы</h3>
-          <p>{income}$</p>
-        </div>
-
-        <div>
-          <h3>Расходы</h3>
-          <p>{expense}$</p>
-        </div>
-      </div>
-
-      <TransactionForm
-        addTransaction={addTransaction}
-      />
-
-      <div className="filters">
-        <select
-          value={filter}
-          onChange={e => setFilter(e.target.value)}
-        >
-          <option value="all">Все категории</option>
-          <option value="Food">Еда</option>
-          <option value="Transport">Транспорт</option>
-          <option value="Entertainment">
-            Развлечения
-          </option>
-          <option value="Salary">Зарплата</option>
-        </select>
-
-        <select
-          value={sort}
-          onChange={e => setSort(e.target.value)}
-        >
-          <option value="none">
-            Без сортировки
-          </option>
-
-          <option value="asc">
-            По возрастанию
-          </option>
-
-          <option value="desc">
-            По убыванию
-          </option>
-        </select>
-      </div>
-
-      <TransactionList
-        transactions={filteredTransactions}
-        deleteTransaction={deleteTransaction}
+      <Board
+        tasks={tasks}
+        deleteTask={deleteTask}
+        moveLeft={moveLeft}
+        moveRight={moveRight}
       />
     </div>
   );
